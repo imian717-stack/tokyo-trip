@@ -1,0 +1,528 @@
+/* ============================================== */
+/* 1. 基礎設定與變數 */
+/* ============================================== */
+:root {
+    --primary-color: #0077AA; /* 富士藍 */
+    --primary-hover: #005588;
+    --bg-color: #F4F6F8;
+    --card-bg: #FFFFFF;
+    --text-dark: #333333;
+    --text-light: #777777;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+    background-color: var(--bg-color);
+    margin: 0;
+    padding: 0;
+    color: var(--text-dark);
+    line-height: 1.5;
+}
+
+/* ============================================== */
+/* 2. Header & Tabs 樣式 */
+/* ============================================== */
+.app-header {
+    background-color: var(--card-bg);
+    padding: 20px 20px 0 20px;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.app-title {
+    font-size: 1.4rem;
+    color: var(--primary-color);
+    margin: 0;
+}
+
+.app-dates {
+    font-size: 0.85rem;
+    color: var(--text-light);
+    margin: 5px 0 15px 0;
+}
+
+.tabs-nav {
+    display: flex;
+    width: 100%;
+}
+
+.tab-button {
+    flex: 1;
+    background: none;
+    border: none;
+    padding: 12px 0;
+    font-size: 1rem;
+    color: #AAA;
+    cursor: pointer;
+    position: relative;
+    font-weight: 500;
+}
+
+.tab-button.active {
+    color: var(--primary-color);
+    font-weight: bold;
+}
+
+.tab-button.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background-color: var(--primary-color);
+}
+
+/* ============================================== */
+/* 3. 行程卡片、時間軸與按鈕 (優化區隔版) */
+/* ============================================== */
+.main-content {
+    padding: 10px 0 100px 0; 
+}
+
+/* 景點卡片（預設樣式） */
+.spot-card {
+    display: flex;
+    background: var(--card-bg);
+    margin: 15px;
+    padding: 18px;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    border: 1px solid transparent; /* 預留邊框位置 */
+    transition: all 0.3s ease;
+}
+
+/* --- 新增：交通卡片樣式 --- */
+/* 當 spot-card 同時擁有 transport 類別時，會變淡、變虛線 */
+.spot-card.transport {
+    background: #fcfcfc;              /* 背景變極淡灰 */
+    box-shadow: none;                 /* 去除陰影 */
+    border: 1px dashed #d1d8e0;       /* 變成虛線外框 */
+    margin: 5px 25px;                 /* 左右縮進一點，看起來更扁平 */
+    padding: 10px 18px;               /* 縮減上下內距 */
+    opacity: 0.85;                    /* 整體透明度稍微調低 */
+}
+
+.time-track {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 85px;
+}
+
+.time-text {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    margin-bottom: 8px;
+}
+
+.timeline-dot {
+    width: 10px;
+    height: 10px;
+    background: var(--primary-color);
+    border-radius: 50%;
+    margin-bottom: 5px;
+}
+
+/* 交通卡片的小點點變灰色 */
+.spot-card.transport .timeline-dot {
+    background: #ced4da;
+    width: 8px;
+    height: 8px;
+}
+
+.content-box {
+    flex: 1;
+    padding-left: 10px;
+}
+
+.spot-name {
+    font-size: 1.05rem;
+    margin: 0 0 8px 0;
+    font-weight: bold;
+}
+
+/* 交通卡片的文字縮小 */
+.spot-card.transport .spot-name {
+    font-size: 0.95rem;
+    color: #555;
+}
+
+.spot-description {
+    font-size: 0.9rem;
+    color: var(--text-light);
+    margin: 0 0 12px 0;
+}
+
+/* 核心按鈕還原樣式 */
+.nav-button {
+    display: inline-block;
+    background-color: var(--primary-color);
+    color: #FFFFFF !important; /* 強制白色 */
+    text-decoration: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: background 0.2s;
+    border: none;
+    cursor: pointer;
+}
+
+.nav-button:hover {
+    background-color: var(--primary-hover);
+}
+
+/* ============================================== */
+/* 4. 總覽與天氣頁面 */
+/* ============================================== */
+.info-group-card, .weather-card {
+    background: var(--card-bg);
+    margin: 15px;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+}
+
+.weather-card {
+    background: linear-gradient(135deg, #f0f8ff 0%, #e6f3ff 100%);
+}
+
+.weather-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.temp {
+    font-size: 2rem;
+    font-weight: bold;
+    color: var(--primary-color);
+}
+
+.icon {
+    font-size: 2.5rem;
+}
+
+/* ============================================== */
+/* 5. 底部導航 & 地圖圖標 (重點修復處) */
+/* ============================================== */
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 70px;
+    background: rgba(255,255,255,0.98);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+    z-index: 1000;
+}
+
+/* 底部導航裡的通用按鈕樣式 */
+.bottom-nav .nav-button {
+    background: none !important;
+    border: none;
+    color: #999 !important;
+    font-size: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0;
+    border-radius: 0;
+}
+
+.bottom-nav .nav-button.active {
+    color: var(--primary-color) !important;
+    font-weight: bold;
+}
+
+/* 專門修復地圖 Icon 尺寸 */
+.map-icon {
+    font-size: 1.6rem; 
+    margin-bottom: 2px;
+}
+
+/* ============================================== */
+/* 6. Modal 彈窗 */
+/* ============================================== */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.6);
+    z-index: 2000;
+}
+
+.modal-content {
+    background: white;
+    width: 85%;
+    max-width: 400px;
+    margin: 25vh auto;
+    padding: 25px;
+    border-radius: 15px;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.close-button {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    font-size: 28px;
+    color: #999;
+    cursor: pointer;
+}
+/* ============================================== */
+/* 7. 天氣預報詳細樣式 (新增內容) */
+/* ============================================== */
+
+/* 天氣卡片標題列：讓日期與圖標分開 */
+.weather-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(0,0,0,0.08); /* 增加一條細細的分隔線 */
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+}
+
+.weather-main-icon {
+    font-size: 2rem; /* 放大天氣圖標 */
+}
+
+/* 最高最低溫樣式：置中並加大字體 */
+.temp-range {
+    text-align: center;
+    margin: 15px 0;
+}
+
+.high-temp {
+    color: #FF5252; /* 鮮明的暖紅色 */
+    font-size: 1.3rem;
+    font-weight: bold;
+}
+
+.low-temp {
+    color: #448AFF; /* 清晰的冷藍色 */
+    font-size: 1.3rem;
+    font-weight: bold;
+}
+
+.temp-divider {
+    margin: 0 12px;
+    color: #CCC;
+    font-size: 1.2rem;
+}
+
+/* 時段氣溫區塊樣式：做出像背景框的感覺 */
+.time-segments {
+    display: flex;
+    justify-content: space-around;
+    background: #F8F9FA; /* 淺灰色底塊 */
+    padding: 15px 10px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+
+.segment {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.seg-label {
+    font-size: 0.8rem;
+    color: #888;
+    margin-bottom: 5px;
+}
+
+.seg-temp {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #333;
+}
+
+/* 穿著建議文字 */
+.clothing-tip {
+    font-size: 0.9rem;
+    color: #555;
+    line-height: 1.6;
+    margin: 10px 0 0 0;
+    padding-top: 10px;
+    border-top: 1px dashed #EEE; /* 加一條虛線區隔 */
+}
+/* 地圖卡片樣式 */
+.map-card {
+    background: white;
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-left: 5px solid #4285F4;
+}
+
+.map-info h3 {
+    margin: 0 0 5px 0;
+    font-size: 1.05rem;
+    color: #333;
+}
+
+.map-info p {
+    margin: 0;
+    font-size: 0.8rem;
+    color: #777;
+}
+
+.nav-btn {
+    background-color: #4285F4;
+    color: white;
+    text-decoration: none;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    white-space: nowrap;
+}
+/* 調整導航按鈕樣式 */
+.map-link {
+    display: inline-flex;
+    align-items: center;
+    background-color: #4285F4 !important;
+    color: white !important;
+    padding: 6px 12px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 500;
+    
+    /* 核心調整：拉近距離 */
+    margin-top: 4px; /* 調小這個數值，甚至可以設為 0 */
+}
+
+/* 同時確保上方的文字段落間距不要太大 */
+.content-box p {
+    margin-bottom: 4px; /* 強制縮小文字下方的空間 */
+}
+/* 時刻表表格樣式 */
+.timetable {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+    font-size: 0.9rem;
+    background: #fff;
+}
+
+.timetable th {
+    background-color: #f2f2f2;
+    color: #003399;
+    font-weight: bold;
+    padding: 8px;
+    border: 1px solid #ddd;
+    text-align: center;
+}
+
+.timetable td {
+    padding: 8px;
+    border: 1px solid #ddd;
+    text-align: center;
+    color: #333;
+}
+
+/* 讓表格奇數行有底色，更好閱讀 */
+.timetable tbody tr:nth-child(odd) {
+    background-color: #f9f9f9;
+}
+
+.table-note {
+    font-size: 0.75rem;
+    color: #666;
+    margin-top: 5px;
+    font-style: italic;
+}
+/* 重新微調：只比原本大一點點 */
+.nav-button[data-day="map"] {
+    font-size: 1.15rem; /* 大約比原本大 10-15% */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    transform: translateY(-1px); /* 位移也減半，讓視覺更平衡 */
+}
+
+/* 確保點擊時不會有過大的縮放感 */
+.nav-button:active {
+    transform: scale(0.95);
+}
+/* 標題外框容器 */
+.day-title {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px; /* 縮小行距，讓兩者更靠近 */
+    margin-bottom: 20px;
+    padding-left: 5px;
+}
+
+/* 日期樣式：取消背景感，改用簡約線條 */
+.date-label {
+    color: #4285F4;
+    font-size: 0.95rem; /* 稍微放大日期 */
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-bottom: 2px;
+}
+
+/* Day X 文字樣式：縮小尺寸與粗度 */
+.day-text {
+    font-size: 1.15rem; /* 縮小主標題，不要跟日期差太多 */
+    font-weight: 700;
+    color: #222;
+    line-height: 1.4;
+}
+/* 折疊容器樣式 */
+.transport-details {
+    margin-bottom: 10px;
+    background: #f8f9fa;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+/* 折疊標題 */
+.transport-details summary {
+    padding: 8px 12px;
+    font-size: 0.85rem;
+    color: #4285F4;
+    cursor: pointer;
+    font-weight: bold;
+    list-style: none;
+}
+
+.transport-details summary::-webkit-details-marker {
+    display: none;
+}
+
+/* 展開後的內容樣式 */
+.transport-content {
+    padding: 0 12px 10px 12px;
+    font-size: 0.8rem;
+    color: #666;
+    line-height: 1.5;
+    border-top: 1px dashed #ddd;
+    margin-top: 5px;
+    padding-top: 8px;
+}
+
+/* 加個小箭頭提示 */
+.transport-details summary::before {
+    content: "➡️️ ";
+}
