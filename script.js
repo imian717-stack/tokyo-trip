@@ -130,7 +130,7 @@ function handleModal() {
 
     // --- 1. 定義彈窗的內容資料 (這裡是硬編碼的範例資料) ---
     // Key 必須與 HTML 中觸發元素的 data-content 屬性值一致
-    const modalData = {
+ const modalData = {
         'flight-gk12': {
             title: '🛫 GK12 航班詳情 (去程)',
             content: `
@@ -144,10 +144,27 @@ function handleModal() {
                     <strong>路線：</strong> TPE (桃園一航) → NRT (成田三航)
                 </div>
                 <div class="modal-info-block">
-                    <strong>提醒：</strong> 凌晨航班，請提前完成劃位。
+                    <strong>提醒：</strong> 凌晨航班，請提早抵達櫃檯。
+                </div>`
+        }, 
+		
+        'flight-gk11': {
+            title: '🛬 GK11 航班詳情 (回程)',
+            content: `
+                <div class="modal-info-block">
+                    <strong>航班號：</strong> GK11 (捷星航空)
                 </div>
-            `
-        },
+                <div class="modal-info-block">
+                    <strong>時間：</strong> 12/22 (一) 22:25 - 01:30 (+1)
+                </div>
+                <div class="modal-info-block">
+                    <strong>路線：</strong> NRT (成田三航) → TPE (桃園一航)
+                </div>
+                <div class="modal-info-block">
+                    <strong>提醒：</strong> 請於 20:25 前抵達捷星櫃檯辦理登機。
+                </div>`
+        
+    },
         'hotel-address': {
             title: '🏨 東橫INN 北口2 地址',
             content: `
@@ -184,26 +201,31 @@ function handleModal() {
         }
     };
     
-    // --- 2. 設置事件監聽器 (開啟彈窗) ---
+// --- 2. 設置事件監聽器 (開啟彈窗) ---
     modalTriggers.forEach(element => {
-        // 為元素設定 data-content 屬性，用來查找對應的 modalData
-        let contentKey = '';
-        if (element.classList.contains('modal-trigger')) {
-            // 這是針對 H3 (地點名稱) 的觸發，根據地點名稱來判斷 key
-            if (element.textContent.includes('GK12')) contentKey = 'flight-gk12';
-            else if (element.textContent.includes('東橫INN')) contentKey = 'hotel-address';
-            else if (element.textContent.includes('GK11')) contentKey = 'flight-gk11';
-        } else if (element.classList.contains('nav-button')) {
-            // 這是針對 A 標籤 (按鈕) 的觸發
-            if (element.textContent.includes('機票')) contentKey = 'flight-gk12';
-            else if (element.textContent.includes('地址')) contentKey = 'hotel-address';
+        // 先嘗試讀取 HTML 已經寫好的 data-content (例如 data-content="flight-gk11")
+        let contentKey = element.getAttribute('data-content');
+
+        // 如果 HTML 標籤上沒有寫 data-content，才執行自動判定邏輯
+        if (!contentKey || contentKey === '') {
+            if (element.textContent.includes('GK11')) {
+                contentKey = 'flight-gk11';
+            } else if (element.textContent.includes('GK12')) {
+                contentKey = 'flight-gk12';
+            } else if (element.textContent.includes('東橫INN') || element.textContent.includes('地址')) {
+                contentKey = 'hotel-address';
+            } else if (element.textContent.includes('機票')) {
+                // 這是最後的保底：如果只寫「機票」又沒指定 key，預設給去程
+                contentKey = 'flight-gk12';
+            }
+            
+            // 將判定後的正確 key 存回元素，確保點擊時能抓到
+            element.setAttribute('data-content', contentKey);
         }
 
-        // 將 key 暫存到 DOM 元素上
-        element.setAttribute('data-content', contentKey);
-
+        // 綁定點擊事件
         element.addEventListener('click', (e) => {
-            e.preventDefault(); // 阻止按鈕預設的跳轉行為 (如果它是 a 標籤)
+            e.preventDefault(); // 阻止 a 標籤跳轉
             
             const key = element.getAttribute('data-content');
             const data = modalData[key];
@@ -212,6 +234,8 @@ function handleModal() {
                 modalTitle.textContent = data.title;
                 modalBody.innerHTML = data.content;
                 modal.style.display = 'block'; // 顯示彈窗
+            } else {
+                console.error('找不到對應的彈窗資料:', key);
             }
         });
     });
